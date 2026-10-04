@@ -1,0 +1,105 @@
+#include <stdio.h>
+
+int main() {
+    int idade;
+    char opiniao;
+    int quantidade_otimo = 0;
+    int quantidade_bom = 0;
+    int quantidade_regular = 0;
+    int quantidade_ruim = 0;
+    int quantidade_pessimo = 0;
+    int soma_idade_ruim = 0;
+    int maior_idade_pessimo = 0;
+    int maior_idade_otimo = 0;
+    int maior_idade_ruim = 0;
+    int p;
+    
+    printf("=== PESQUISA DE OPINIÃO - CINEMA ===\n");
+    printf("Notas: A-Ótimo, B-Bom, C-Regular, D-Ruim, E-Péssimo\n\n");
+    
+    // Leitura dos dados de 100 espectadores
+    for (p = 1; p <= 100; p++) {
+        printf("Espectador %d:\n", p);
+        
+        // Leitura da idade
+        printf("  Idade: ");
+        scanf("%d", &idade);
+        
+        // Leitura da opinião
+        printf("  Opinião (A/B/C/D/E): ");
+        scanf(" %c", &opiniao); // espaço antes de %c para limpar buffer
+        
+        // Processamento das respostas
+        switch (opiniao) {
+            case 'A':
+            case 'a':
+                quantidade_otimo++;
+                if (idade > maior_idade_otimo) {
+                    maior_idade_otimo = idade;
+                }
+                break;
+                
+            case 'B':
+            case 'b':
+                quantidade_bom++;
+                break;
+                
+            case 'C':
+            case 'c':
+                quantidade_regular++;
+                break;
+                
+            case 'D':
+            case 'd':
+                quantidade_ruim++;
+                soma_idade_ruim += idade;
+                if (idade > maior_idade_ruim) {
+                    maior_idade_ruim = idade;
+                }
+                break;
+                
+            case 'E':
+            case 'e':
+                quantidade_pessimo++;
+                if (idade > maior_idade_pessimo) {
+                    maior_idade_pessimo = idade;
+                }
+                break;
+                
+            default:
+                printf("  Opinião inválida! Tente novamente.\n");
+                p--; // Decrementa para repetir a leitura
+                break;
+        }
+    }
+    
+    printf("\nRESULTADOS DA PESQUISA:\n");
+    
+    printf("Quantidade de respostas ótimo: %d\n", quantidade_otimo);
+    
+    // Diferença percentual entre respostas bom e regular
+    float percentual_bom = (quantidade_bom * 100.0) / 100;
+    float percentual_regular = (quantidade_regular * 100.0) / 100;
+    float diferenca_percentual = percentual_bom - percentual_regular;
+    printf("Diferença percentual entre bom e regular: %.2f%%\n", diferenca_percentual);
+    
+    // Média de idade das pessoas que responderam ruim
+    if (quantidade_ruim > 0) {
+        float media_idade_ruim = (float)soma_idade_ruim / quantidade_ruim;
+        printf("Média de idade das pessoas que responderam ruim: %.2f anos\n", media_idade_ruim);
+    } else {
+        printf("Nenhuma pessoa respondeu ruim\n");
+    }
+    
+    // Percentagem de respostas péssimo e maior idade que utilizou esta opção
+    float percentual_pessimo = (quantidade_pessimo * 100.0) / 100;
+    printf("d) Percentagem de respostas péssimo: %.2f%%\n", percentual_pessimo);
+    printf("   Maior idade que respondeu péssimo: %d anos\n", maior_idade_pessimo);
+    
+    // Diferença de idade entre a maior idade que respondeu ótimo e a maior que respondeu ruim
+    int diferenca_idades = maior_idade_otimo - maior_idade_ruim;
+    printf("e) Diferença de idade entre maior idade ótimo e maior idade ruim: %d anos\n", diferenca_idades);
+    printf("   (Maior idade ótimo: %d anos, Maior idade ruim: %d anos)\n", maior_idade_otimo, maior_idade_ruim);
+    
+    return 0;
+}

@@ -1,0 +1,57 @@
+#include <stdio.h>
+
+int main() {
+    int opcao, quantidade;
+    float total = 0.0;
+    char continuar;
+    
+    printf("Hortfruti-menu\n");
+    printf("1 => Abacaxi - R$ 5,00 a unidade\n");
+    printf("2 => Maçã    - R$ 1,00 a unidade\n");
+    printf("3 => Pera    - R$ 4,00 a unidade\n\n");
+    
+    do {
+        printf("Escolha uma fruta (1-3): ");
+        scanf("%d", &opcao);
+        
+        // Validar opção
+        if (opcao < 1 || opcao > 3) {
+            printf("Opcao invalida! Tente novamente.\n\n");
+            continue;
+        }
+        
+        printf("Digite a quantidade: ");
+        scanf("%d", &quantidade);
+        
+        // Validar quantidade
+        if (quantidade <= 0) {
+            printf("Quantidade invalida! Tente novamente.\n\n");
+            continue;
+        }
+        
+        // Calcular e adicionar ao total
+        switch (opcao) {
+            case 1:
+                total += quantidade * 5.00;
+                printf("Adicionado: %d Abacaxi(s) - R$ %.2f\n\n", quantidade, quantidade * 5.00);
+                break;
+            case 2:
+                total += quantidade * 1.00;
+                printf("Adicionado: %d Maçã(s) - R$ %.2f\n\n", quantidade, quantidade * 1.00);
+                break;
+            case 3:
+                total += quantidade * 4.00;
+                printf("Adicionado: %d Pera(s) - R$ %.2f\n\n", quantidade, quantidade * 4.00);
+                break;
+        }
+        
+        printf("Deseja comprar mais frutas? (s/n): ");
+        scanf(" %c", &continuar); // Espaço antes de %c para limpar o buffer
+        printf("\n");
+        
+    } while (continuar == 's' || continuar == 'S');
+    
+    printf("Valor total: R$ %.2f\n", total);
+    
+    return 0;
+}

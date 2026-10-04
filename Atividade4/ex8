@@ -1,0 +1,67 @@
+#include <stdio.h>
+
+int main() {
+    int mes, ano;
+    char resposta;
+    
+    do {
+        printf("\n===== CONSULTA DE DIAS DO MES =====\n");
+        
+        // Validação do mês (1 a 12)
+        do {
+            printf("Digite o mes (1 a 12): ");
+            scanf("%d", &mes);
+            if (mes < 1 || mes > 12)
+                printf("Mes invalido! Tente novamente.\n");
+        } while (mes < 1 || mes > 12);
+        
+        // Validação do ano (positivo)
+        do {
+            printf("Digite o ano (ex: 2024): ");
+            scanf("%d", &ano);
+            if (ano <= 0)
+                printf("Ano invalido! Deve ser positivo.\n");
+        } while (ano <= 0);
+        
+        // ================= VERIFICAÇÃO DE ANO BISSEXTO =================
+        int bissexto = 0;
+        if ((ano % 4 == 0 && ano % 100 != 0) || (ano % 400 == 0))
+            bissexto = 1;
+        
+        // ================= DETERMINAÇÃO DOS DIAS =================
+        int dias;
+        switch (mes) {
+            case 1:  // Janeiro
+            case 3:  // Março
+            case 5:  // Maio
+            case 7:  // Julho
+            case 8:  // Agosto
+            case 10: // Outubro
+            case 12: // Dezembro
+                dias = 31;
+                break;
+            case 4:  // Abril
+            case 6:  // Junho
+            case 9:  // Setembro
+            case 11: // Novembro
+                dias = 30;
+                break;
+            case 2:  // Fevereiro
+                dias = bissexto ? 29 : 28;
+                break;
+        }
+        
+        printf("\nO mes %d/%d possui %d dias", mes, ano, dias);
+        if (mes == 2 && bissexto)
+            printf(" (ano bissexto)");
+        printf(".\n");
+        
+        printf("\nVOCE DESEJA OUTRAS ENTRADAS (S/?)? ");
+        scanf(" %c", &resposta);
+        
+    } while (resposta == 'S' || resposta == 's');
+    
+    printf("\nPrograma encerrado. Ate logo!\n");
+    
+    return 0;
+}

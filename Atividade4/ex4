@@ -1,0 +1,115 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MORADORES 50
+
+int main() {
+    char elevador, periodo;
+    int contElevador[3] = {0, 0, 0}; // A=0, B=1, C=2
+    int contPeriodo[3] = {0, 0, 0};  // M=0, V=1, N=2
+    int matriz[3][3] = {0};          // [elevador][periodo]
+    
+    // Leitura dos dados
+    for (int i = 0; i < MORADORES; i++) {
+        printf("\nMorador %d\n", i + 1);
+        printf("Elevador utilizado (A/B/C): ");
+        scanf(" %c", &elevador);
+        printf("Periodo (M/V/N): ");
+        scanf(" %c", &periodo);
+        
+        int idxElev = -1, idxPer = -1;
+        
+        if (elevador == 'A' || elevador == 'a') idxElev = 0;
+        else if (elevador == 'B' || elevador == 'b') idxElev = 1;
+        else if (elevador == 'C' || elevador == 'c') idxElev = 2;
+        
+        if (periodo == 'M' || periodo == 'm') idxPer = 0;
+        else if (periodo == 'V' || periodo == 'v') idxPer = 1;
+        else if (periodo == 'N' || periodo == 'n') idxPer = 2;
+        
+        if (idxElev != -1 && idxPer != -1) {
+            contElevador[idxElev]++;
+            contPeriodo[idxPer]++;
+            matriz[idxElev][idxPer]++;
+        } else {
+            printf("Entrada invalida! Tente novamente.\n");
+            i--;
+        }
+    }
+    
+    char nomesElev[3] = {'A', 'B', 'C'};
+    char nomesPer[3] = {'M', 'V', 'N'};
+    char *nomesPerExt[3] = {"Matutino", "Vespertino", "Noturno"};
+    
+    // ===== 1) Período mais usado e a que elevador pertence =====
+    int maxPer = 0;
+    for (int i = 1; i < 3; i++)
+        if (contPeriodo[i] > contPeriodo[maxPer]) maxPer = i;
+    
+    // Descobrir qual elevador mais contribuiu nesse período
+    int maxElevNoPer = 0;
+    for (int i = 1; i < 3; i++)
+        if (matriz[i][maxPer] > matriz[maxElevNoPer][maxPer])
+            maxElevNoPer = i;
+    
+    printf("\n===== RESULTADOS =====\n");
+    printf("\n1) Periodo mais usado: %s (%d usos)\n", 
+           nomesPerExt[maxPer], contPeriodo[maxPer]);
+    printf("   Elevador que mais contribuiu nesse periodo: %c (%d usos)\n",
+           nomesElev[maxElevNoPer], matriz[maxElevNoPer][maxPer]);
+    
+    // ===== 2) Elevador mais frequentado e período de maior fluxo =====
+    int maxElev = 0;
+    for (int i = 1; i < 3; i++)
+        if (contElevador[i] > contElevador[maxElev]) maxElev = i;
+    
+    int maxPerNoElev = 0;
+    for (int j = 1; j < 3; j++)
+        if (matriz[maxElev][j] > matriz[maxElev][maxPerNoElev])
+            maxPerNoElev = j;
+    
+    printf("\n2) Elevador mais frequentado: %c (%d usos)\n",
+           nomesElev[maxElev], contElevador[maxElev]);
+    printf("   Periodo de maior fluxo desse elevador: %s (%d usos)\n",
+           nomesPerExt[maxPerNoElev], matriz[maxElev][maxPerNoElev]);
+    
+    // ===== 3) Diferença percentual entre horário mais e menos usado =====
+    int maxP = 0, minP = 0;
+    for (int i = 1; i < 3; i++) {
+        if (contPeriodo[i] > contPeriodo[maxP]) maxP = i;
+        if (contPeriodo[i] < contPeriodo[minP]) minP = i;
+    }
+    
+    float percMax = (contPeriodo[maxP] * 100.0) / MORADORES;
+    float percMin = (contPeriodo[minP] * 100.0) / MORADORES;
+    float difPerc = percMax - percMin;
+    
+    printf("\n3) Diferenca percentual entre o periodo mais usado (%s) e o menos usado (%s): %.2f%%\n",
+           nomesPerExt[maxP], nomesPerExt[minP], difPerc);
+    
+    // ===== 4) Percentual do elevador de média utilização =====
+    // Ordenar contadores de elevador para achar o do meio
+    int ordenado[3];
+    memcpy(ordenado, contElevador, sizeof(contElevador));
+    for (int i = 0; i < 2; i++)
+        for (int j = i + 1; j < 3; j++)
+            if (ordenado[j] < ordenado[i]) {
+                int tmp = ordenado[i];
+                ordenado[i] = ordenado[j];
+                ordenado[j] = tmp;
+            }
+    int media = ordenado[1]; // valor do meio
+    
+    // Descobrir qual elevador tem esse valor
+    int idxMedio = -1;
+    for (int i = 0; i < 3; i++)
+        if (contElevador[i] == media) { idxMedio = i; break; }
+    
+    float percMedia = (media * 100.0) / MORADORES;
+    
+    printf("\n4) Elevador de media utilizacao: %c (%d usos)\n",
+           nomesElev[idxMedio], media);
+    printf("   Percentual sobre o total de servicos: %.2f%%\n", percMedia);
+    
+    return 0;
+}

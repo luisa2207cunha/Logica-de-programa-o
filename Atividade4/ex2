@@ -1,0 +1,109 @@
+#include <stdio.h>
+#include <locale.h>   // CORREÇÃO 1: necessário para setlocale
+
+//pedi pra ai corrigir meu codigo, vou deixar as anotações dela para estudar
+
+int main() {
+    
+    setlocale(LC_ALL, "Portuguese");
+    
+    int p;                              // CORREÇÃO 2: ponto e vírgula
+    int idade;
+    float salario;
+    char sexo, corO, corC;
+    
+    // CONTADORES para o cálculo final
+    int totalPessoas = 0;               // quantas pessoas responderam
+    int totalCondicao = 0;              // quantas atendem à condição
+    
+    printf("Ola, estamos fazendo uma pesquisa e gostariamos que respondessem as questoes abaixo:\n");
+    printf("(Digite -1 na idade para encerrar a pesquisa)\n\n");
+    
+    // CORREÇÃO 3: substituir o "for fixo em 10" por loop que para com idade == -1
+    p = 0;
+    while (1) {
+        
+        printf("Digite seu sexo (m = masculino, f = feminino): ");
+        scanf(" %c", &sexo);
+        
+        // CORREÇÃO 4/5: um único while validando corretamente
+        while (sexo != 'm' && sexo != 'M' && sexo != 'f' && sexo != 'F') {
+            printf("Valor invalido! Digite novamente (m/f): ");
+            scanf(" %c", &sexo);
+        }
+        
+        printf("Cor dos olhos (a=azuis, v=verdes, c=castanhos, p=pretos): ");
+        scanf(" %c", &corO);
+        
+        while (corO != 'a' && corO != 'A' && corO != 'v' && corO != 'V' &&
+               corO != 'c' && corO != 'C' && corO != 'p' && corO != 'P') {
+            printf("Valor invalido! Digite novamente (a/v/c/p): ");
+            scanf(" %c", &corO);
+        }
+        
+        printf("Cor do cabelo (l=loiro, c=castanho, p=preto, r=ruivo): ");
+        scanf(" %c", &corC);
+        
+        while (corC != 'l' && corC != 'L' && corC != 'c' && corC != 'C' &&
+               corC != 'p' && corC != 'P' && corC != 'r' && corC != 'R') {
+            printf("Valor invalido! Digite novamente (l/c/p/r): ");
+            scanf(" %c", &corC);
+        }
+        
+        printf("Digite sua idade em anos (-1 para sair): ");
+        scanf("%d", &idade);
+        
+        // CORREÇÃO 3: condição de parada solicitada
+        if (idade == -1) {
+            break;
+        }
+        
+        // valida faixa aceitável (10 a 100)
+        while (idade < 10 || idade > 100) {
+            printf("Valor invalido! Idade deve estar entre 10 e 100: ");
+            scanf("%d", &idade);
+            if (idade == -1) break;   // permite sair mesmo aqui
+        }
+        if (idade == -1) break;
+        
+        // ---------- SALÁRIO ----------
+        printf("Digite seu salario: ");
+        scanf("%f", &salario);        // CORREÇÃO 6: %f, não %2.f
+        
+        while (salario < 0) {
+            printf("Valor invalido! Salario nao pode ser negativo: ");
+            scanf("%f", &salario);
+        }
+        
+        // ---------- CONTABILIZAÇÃO ----------
+        totalPessoas++;
+        
+        // Verifica a condição: mulher, 18 a 35 anos, olhos castanhos E cabelos castanhos
+        int ehMulher      = (sexo == 'f' || sexo == 'F');
+        int idadeOk       = (idade >= 18 && idade <= 35);
+        int olhosCastanho = (corO == 'c' || corO == 'C');
+        int cabeloCastanho= (corC == 'c' || corC == 'C');
+        
+        if (ehMulher && idadeOk && olhosCastanho && cabeloCastanho) {
+            totalCondicao++;
+        }
+        
+        printf("\n--- Resposta registrada! ---\n\n");
+        p++;    // mantém o contador de iterações, se quiser usar
+    }
+    
+    // ---------- RESULTADO FINAL ----------
+    if (totalPessoas > 0) {
+        // CORREÇÃO 8/11: porcentagem correta
+        float porcentagem = (totalCondicao * 100.0) / totalPessoas;
+        
+        printf("\n===== RESULTADO DA PESQUISA =====\n");
+        printf("Total de entrevistados: %d\n", totalPessoas);
+        printf("Mulheres entre 18 e 35 anos com olhos E cabelos castanhos: %d\n", totalCondicao);
+        printf("Porcentagem: %.2f%%\n", porcentagem);
+    } else {
+        printf("\nNenhuma resposta foi registrada.\n");
+    }
+    
+    return 0;
+}

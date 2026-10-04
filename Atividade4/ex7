@@ -1,0 +1,160 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MIN_ENTREVISTADOS 50
+#define MAX_ENTREVISTADOS 300
+#define NUM_JOGADORAS 6
+#define MAX_NOME 100
+
+// Estrutura para armazenar os dados de cada entrevistado
+typedef struct {
+    char nome[MAX_NOME];
+    int idade;
+    char sexo;        // 'M' ou 'F'
+    int voto;         // índice da jogadora (0 a 5)
+} Entrevistado;
+
+int main() {
+    // Lista de jogadoras (pode ser editada conforme a tabela original)
+    char jogadoras[NUM_JOGADORAS][MAX_NOME] = {
+        "Marta Vieira",
+        "Formiga",
+        "Cristiane",
+        "Debinha",
+        "Andressa Alves",
+        "Tamires"
+    };
+    
+    Entrevistado pessoas[MAX_ENTREVISTADOS];
+    int votos[NUM_JOGADORAS] = {0};
+    int total = 0;
+    char continuar;
+    
+    printf("===== PESQUISA: MELHOR JOGADORA DE FUTEBOL FEMININO =====\n");
+    printf("Jogadoras disponiveis para voto:\n");
+    for (int i = 0; i < NUM_JOGADORAS; i++)
+        printf("  %d - %s\n", i + 1, jogadoras[i]);
+    printf("\n");
+    
+    // ================= LEITURA DOS DADOS =================
+    do {
+        printf("\n--- Entrevistado %d ---\n", total + 1);
+        
+        // Nome
+        printf("Nome: ");
+        scanf(" %[^\n]", pessoas[total].nome);
+        
+        // Idade (maior que 12)
+        do {
+            printf("Idade (> 12): ");
+            scanf("%d", &pessoas[total].idade);
+            if (pessoas[total].idade <= 12)
+                printf("Idade invalida! Deve ser maior que 12.\n");
+        } while (pessoas[total].idade <= 12);
+        
+        // Sexo
+        do {
+            printf("Sexo (M/F): ");
+            scanf(" %c", &pessoas[total].sexo);
+            pessoas[total].sexo = toupper(pessoas[total].sexo);
+            if (pessoas[total].sexo != 'M' && pessoas[total].sexo != 'F')
+                printf("Sexo invalido! Digite M ou F.\n");
+        } while (pessoas[total].sexo != 'M' && pessoas[total].sexo != 'F');
+        
+        // Voto
+        do {
+            printf("Voto (1 a %d): ", NUM_JOGADORAS);
+            scanf("%d", &pessoas[total].voto);
+            if (pessoas[total].voto < 1 || pessoas[total].voto > NUM_JOGADORAS)
+                printf("Voto invalido! Escolha entre 1 e %d.\n", NUM_JOGADORAS);
+        } while (pessoas[total].voto < 1 || pessoas[total].voto > NUM_JOGADORAS);
+        
+        pessoas[total].voto--; // converte para índice 0..NUM_JOGADORAS-1
+        votos[pessoas[total].voto]++;
+        total++;
+        
+        // Condição de parada
+        if (total < MIN_ENTREVISTADOS) {
+            printf("\nMinimo de %d entrevistados ainda nao atingido. Continuando...\n",
+                   MIN_ENTREVISTADOS);
+        } else if (total >= MAX_ENTREVISTADOS) {
+            printf("\nLimite maximo de %d entrevistados atingido.\n", MAX_ENTREVISTADOS);
+            break;
+        } else {
+            printf("\nDeseja continuar? (S/N): ");
+            scanf(" %c", &continuar);
+            continuar = toupper(continuar);
+            if (continuar == 'N') break;
+        }
+    } while (total < MAX_ENTREVISTADOS);
+    
+    // ================= RELATÓRIOS =================
+    
+    printf("\n\n========== RELATORIO FINAL ==========\n");
+    printf("Total de entrevistados: %d\n", total);
+    
+    // 1) Quantidade de votos de cada jogadora
+    printf("\n--- 1) Votos por jogadora ---\n");
+    for (int i = 0; i < NUM_JOGADORAS; i++) {
+        printf("%-20s : %d voto(s)\n", jogadoras[i], votos[i]);
+    }
+    
+    // 2) Jogadora(s) mais votada(s), considerando empates
+    int maxVotos = 0;
+    for (int i = 0; i < NUM_JOGADORAS; i++)
+        if (votos[i] > maxVotos) maxVotos = votos[i];
+    
+    printf("\n--- 2) Jogadora(s) mais votada(s) ---\n");
+    if (maxVotos == 0) {
+        printf("Nenhum voto registrado.\n");
+    } else {
+        printf("Com %d voto(s):\n", maxVotos);
+        for (int i = 0; i < NUM_JOGADORAS; i++)
+            if (votos[i] == maxVotos)
+                printf("  - %s\n", jogadoras[i]);
+    }
+    
+    // 3) Nome, idade e sexo dos entrevistados, separados por sexo e faixa etária
+    printf("\n--- 3) Entrevistados por sexo e faixa etaria ---\n");
+    
+    printf("\n[Masculino - Maior de idade (>=18)]\n");
+    for (int i = 0; i < total; i++)
+        if (pessoas[i].sexo == 'M' && pessoas[i].idade >= 18)
+            printf("  %s, %d anos\n", pessoas[i].nome, pessoas[i].idade);
+    
+    printf("\n[Masculino - Menor de idade (<18)]\n");
+    for (int i = 0; i < total; i++)
+        if (pessoas[i].sexo == 'M' && pessoas[i].idade < 18)
+            printf("  %s, %d anos\n", pessoas[i].nome, pessoas[i].idade);
+    
+    printf("\n[Feminino - Maior de idade (>=18)]\n");
+    for (int i = 0; i < total; i++)
+        if (pessoas[i].sexo == 'F' && pessoas[i].idade >= 18)
+            printf("  %s, %d anos\n", pessoas[i].nome, pessoas[i].idade);
+    
+    printf("\n[Feminino - Menor de idade (<18)]\n");
+    for (int i = 0; i < total; i++)
+        if (pessoas[i].sexo == 'F' && pessoas[i].idade < 18)
+            printf("  %s, %d anos\n", pessoas[i].nome, pessoas[i].idade);
+    
+    // 4) Nomes das pessoas maiores de idade que votaram na Marta Vieira (índice 0)
+    printf("\n--- 4) Maiores de idade que votaram em Marta Vieira ---\n");
+    int encontrou = 0;
+    for (int i = 0; i < total; i++) {
+        if (pessoas[i].voto == 0 && pessoas[i].idade >= 18) {
+            printf("  - %s\n", pessoas[i].nome);
+            encontrou = 1;
+        }
+    }
+    if (!encontrou) printf("  Nenhuma pessoa maior de idade votou em Marta Vieira.\n");
+    
+    // 5) Quantidade de mulheres entrevistadas
+    int qtdMulheres = 0;
+    for (int i = 0; i < total; i++)
+        if (pessoas[i].sexo == 'F') qtdMulheres++;
+    
+    printf("\n--- 5) Quantidade de mulheres entrevistadas ---\n");
+    printf("Total de mulheres: %d\n", qtdMulheres);
+    
+    return 0;
+}

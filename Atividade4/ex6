@@ -1,0 +1,25 @@
+#include <stdio.h>
+
+int main() {
+    int n;
+    
+    do {
+        printf("Digite um numero positivo: ");
+        scanf("%d", &n);
+        if (n <= 0)
+            printf("Valor invalido! O numero deve ser positivo.\n");
+    } while (n <= 0);
+    
+    printf("Os divisores do numero %d sao: ", n);
+    
+    // Percorre de 1 até n, verificando quais dividem n
+    for (int i = 1; i <= n; i++) {
+        if (n % i == 0) {
+            printf("%d", i);
+            if (i != n) printf(", ");  // vírgula entre os divisores
+        }
+    }
+    printf("\n");
+    
+    return 0;
+}

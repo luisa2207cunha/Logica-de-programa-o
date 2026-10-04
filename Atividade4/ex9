@@ -1,0 +1,80 @@
+#include <stdio.h>
+
+#define GRUPO 10
+
+int main() {
+    char nome[100];
+    char sexo;
+    float altura, peso;
+    
+    int numHomens = 0, numMulheres = 0;
+    float somaAlturaHomens = 0, somaAlturaMulheres = 0, somaAlturaGrupo = 0;
+    float somaPesoHomens = 0, somaPesoMulheres = 0, somaPesoGrupo = 0;
+    
+    // ================= LEITURA DOS DADOS =================
+    for (int i = 0; i < GRUPO; i++) {
+        printf("\n===== Pessoa %d =====\n", i + 1);
+        
+        printf("Nome: ");
+        scanf(" %[^\n]", nome);
+        
+        // Sexo (M/m ou F/f)
+        do {
+            printf("Sexo (M/F): ");
+            scanf(" %c", &sexo);
+            if (sexo != 'M' && sexo != 'm' && sexo != 'F' && sexo != 'f')
+                printf("Sexo invalido! Digite M ou F.\n");
+        } while (sexo != 'M' && sexo != 'm' && sexo != 'F' && sexo != 'f');
+        
+        // Altura
+        do {
+            printf("Altura (em metros, ex: 1.75): ");
+            scanf("%f", &altura);
+            if (altura <= 0)
+                printf("Altura invalida! Deve ser maior que zero.\n");
+        } while (altura <= 0);
+        
+        // Peso
+        do {
+            printf("Peso (em kg, ex: 70.5): ");
+            scanf("%f", &peso);
+            if (peso <= 0)
+                printf("Peso invalido! Deve ser maior que zero.\n");
+        } while (peso <= 0);
+        
+        // ================= ACUMULAÇÃO =================
+        somaAlturaGrupo += altura;
+        somaPesoGrupo += peso;
+        
+        if (sexo == 'M' || sexo == 'm') {
+            numHomens++;
+            somaAlturaHomens += altura;
+            somaPesoHomens += peso;
+        } else {
+            numMulheres++;
+            somaAlturaMulheres += altura;
+            somaPesoMulheres += peso;
+        }
+    }
+    
+    // ================= CÁLCULO DAS MÉDIAS =================
+    float mediaAlturaHomens = (numHomens > 0) ? somaAlturaHomens / numHomens : 0;
+    float mediaAlturaMulheres = (numMulheres > 0) ? somaAlturaMulheres / numMulheres : 0;
+    float mediaAlturaGrupo = somaAlturaGrupo / GRUPO;
+    
+    float mediaPesoHomens = (numHomens > 0) ? somaPesoHomens / numHomens : 0;
+    float mediaPesoMulheres = (numMulheres > 0) ? somaPesoMulheres / numMulheres : 0;
+    float mediaPesoGrupo = somaPesoGrupo / GRUPO;
+    
+    printf("\n\n========== RESULTADOS ==========\n");
+    printf("Numero de homens: %d\n", numHomens);
+    printf("Numero de mulheres: %d\n", numMulheres);
+    printf("\nAltura media dos homens: %.2f m\n", mediaAlturaHomens);
+    printf("Altura media das mulheres: %.2f m\n", mediaAlturaMulheres);
+    printf("Altura media do grupo: %.2f m\n", mediaAlturaGrupo);
+    printf("\nPeso medio dos homens: %.2f kg\n", mediaPesoHomens);
+    printf("Peso medio das mulheres: %.2f kg\n", mediaPesoMulheres);
+    printf("Peso medio do grupo: %.2f kg\n", mediaPesoGrupo);
+    
+    return 0;
+}
