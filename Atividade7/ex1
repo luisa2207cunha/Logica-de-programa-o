@@ -1,0 +1,100 @@
+#include <stdio.h>
+#include <string.h>
+
+#define TAM 10 //define quantas vezes o programa vai rodar
+
+struct Aluno {
+    int matricula;
+    char nome[50];
+    float nota1;
+    float nota2;
+    float media;
+};
+
+// Função média individual
+float calcularMedia(float n1, float n2) {
+    return (n1 + n2) / 2.0;
+}
+
+int main() {
+    struct Aluno alunos[TAM];
+    int i;
+    int indiceMaior = 0, indiceMenor = 0;
+    float somaMedias = 0.0, mediaGeral;
+    int acimaDaMedia = 0;
+
+    printf("--- CADASTRO DE ALUNOS: \n\n");
+    for (i = 0; i < TAM; i++) {
+        printf("--- Aluno %d ---\n", i + 1);
+
+        printf("Matricula: ");
+        scanf("%d", &alunos[i].matricula);
+
+        printf("Nome: ");
+        scanf(" %[^\n]", alunos[i].nome); 
+
+        printf("Nota 1: ");
+        scanf("%f", &alunos[i].nota1);
+
+        printf("Nota 2: ");
+        scanf("%f", &alunos[i].nota2);
+
+        
+        alunos[i].media = calcularMedia(alunos[i].nota1, alunos[i].nota2);
+
+        //media geral
+        somaMedias += alunos[i].media;
+
+        printf("\n");
+    }
+
+    printf("\n--- RESULTADO DOS ALUNOS: \n\n");
+    printf("%-10s %-30s %-8s %-8s %-8s %-12s\n", "Matricula", "Nome", "Nota1", "Nota2", "Media", "Situacao");
+    printf("-----------------------------------------------------------------------------\n");
+
+    for (i = 0; i < TAM; i++) {
+        const char *situacao = (alunos[i].media >= 6.0) ? "aprovado" : "Reprovado";
+        printf("%-10d %-30s %-8.2f %-8.2f %-8.2f %-12s\n",
+               alunos[i].matricula,
+               alunos[i].nome,
+               alunos[i].nota1,
+               alunos[i].nota2,
+               alunos[i].media,
+               situacao);
+
+        //maior e menor indicie
+        if (alunos[i].media > alunos[indiceMaior].media) {
+            indiceMaior = i;
+        }
+        if (alunos[i].media < alunos[indiceMenor].media) {
+            indiceMenor = i;
+        }
+    }
+
+    printf("\n--- MAIOR E MENOR MEDIA: \n");
+    printf("Maior media: %s (Matricula %d) - Media: %.2f\n",
+           alunos[indiceMaior].nome,
+           alunos[indiceMaior].matricula,
+           alunos[indiceMaior].media);
+
+    printf("Menor media: %s (Matricula %d) - Media: %.2f\n",
+           alunos[indiceMenor].nome,
+           alunos[indiceMenor].matricula,
+           alunos[indiceMenor].media);
+
+    //Mostra a media geral
+    mediaGeral = somaMedias / TAM;
+    printf("\n--- MEDIA GERAL DA TURMA: \n");
+    printf("Media geral: %.2f\n", mediaGeral);
+
+    //Alunos a cima da media geral
+    for (i = 0; i < TAM; i++) {
+        if (alunos[i].media > mediaGeral) {
+            acimaDaMedia++;
+        }
+    }
+    printf("\n--- ALUNOS ACIMA DA MEDIA GERAL: \n");
+    printf("Quantidade de alunos acima da media geral: %d\n", acimaDaMedia);
+
+    return 0;
+}

@@ -1,0 +1,139 @@
+#include <stdio.h>
+
+#define MAX_PROD 10
+#define MAX_VENDA 20
+
+struct Produto {
+    int   codigo;
+    char  nome[50];
+    float preco;
+    int   qtd;              //estoque
+};
+
+struct Venda {
+    int   codigoProduto;
+    int   quantidade;
+    float valorTotal;
+};
+
+// retorna o indice com o codigo ou tira 1 se não existir
+int buscarProduto(struct Produto p[], int n, int cod) {
+    for (int i = 0; i < n; i++)
+        if (p[i].codigo == cod) return i;
+    return -1;
+}
+
+int main(void) {
+    struct Produto produtos[MAX_PROD];
+    struct Venda   vendas[MAX_VENDA];
+    int nProd = 0, nVenda = 0, op;
+
+    do {
+        printf("\n1-Cadastrar produto\n");
+        printf("\n2-Registrar venda\n");
+        printf("\n3-Listar vendas\n");
+        printf("\n4-Resumo\n");
+        printf("\n0-Sair\n");
+        printf("Opcao: ");
+        scanf("%d", &op);
+
+        //cadastrar produto
+        if (op == 1) {
+            if (nProd >= MAX_PROD) { printf("Limite de produtos.\n"); continue; }
+
+            int cod;
+            printf("Codigo: ");       
+            scanf("%d", &cod);
+            
+            if (buscarProduto(produtos, nProd, cod) >= 0) {
+                printf("Codigo ja cadastrado.\n"); continue;
+            }
+
+            produtos[nProd].codigo = cod;
+            printf("Nome: ");         
+            scanf(" %[^\n]", produtos[nProd].nome);
+            
+            printf("Preco: ");        
+            scanf("%f", &produtos[nProd].preco);
+            
+            printf("Estoque inicial: "); 
+            scanf("%d", &produtos[nProd].qtd);
+            
+            nProd++;
+        }
+
+        // registrar venda
+        else if (op == 2) {
+            if (nVenda >= MAX_VENDA) { 
+                printf("Limite de vendas.\n"); continue; }
+                
+            if (nProd == 0)          { 
+                printf("Nenhum produto cadastrado.\n"); continue; }
+
+            int cod, q;
+            printf("Codigo do produto: "); 
+            scanf("%d", &cod);
+            
+            int i = buscarProduto(produtos, nProd, cod);   
+            if (i < 0) { printf("Produto nao encontrado.\n"); continue; }
+
+            printf("Quantidade vendida: "); 
+            scanf("%d", &q);
+            
+            if (q <= 0 || q > produtos[i].qtd) {
+                printf("Venda invalida. Estoque atual: %d\n", produtos[i].qtd);
+                continue;
+            }
+
+            //atualiza estoque
+            produtos[i].qtd -= q;
+
+            //grava a venda
+            vendas[nVenda].codigoProduto = cod;
+            vendas[nVenda].quantidade    = q;
+            vendas[nVenda].valorTotal    = q * produtos[i].preco;
+            nVenda++;
+
+            printf("Venda registrada: R$ %.2f\n", vendas[nVenda - 1].valorTotal);
+        }
+
+        
+        else if (op == 3) {
+            for (int v = 0; v < nVenda; v++) {
+                int i = buscarProduto(produtos, nProd, vendas[v].codigoProduto);
+                printf("Venda %2d | %-20s | Qtd %3d | R$ %.2f\n", v + 1, i >= 0 ? produtos[i].nome : "?", vendas[v].quantidade, vendas[v].valorTotal);
+            }
+        }
+
+        //resumo
+        else if (op == 4) {
+            float faturamento = 0.0f;                       
+            float maiorFatura = -1.0f;                      
+            int   melhorCod   = -1;
+
+            //soma do produto
+            float porProduto[MAX_PROD] = {0};
+            for (int v = 0; v < nVenda; v++) {
+                int i = buscarProduto(produtos, nProd, vendas[v].codigoProduto);
+                if (i >= 0) porProduto[i] += vendas[v].valorTotal;
+            }
+
+            for (int i = 0; i < nProd; i++) {
+                faturamento += porProduto[i];
+                if (porProduto[i] > maiorFatura) {
+                    maiorFatura = porProduto[i];
+                    melhorCod   = i;
+                }
+                printf("%-20s faturou R$ %.2f\n", produtos[i].nome, porProduto[i]);
+            }
+
+            printf("\nFaturamento total: R$ %.2f\n", faturamento);
+            if (melhorCod >= 0)
+                printf("Maior faturamento: %s (R$ %.2f)\n",
+                       produtos[melhorCod].nome, maiorFatura);
+        }
+
+    } while (op != 0);
+
+    return 0;
+}

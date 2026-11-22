@@ -1,0 +1,167 @@
+#include <stdio.h>
+
+#define MAX_PAC  15
+#define MAX_CON  30
+
+struct Data {
+    int dia, mes, ano;
+};
+
+struct Paciente {
+    int  codigo;
+    char nome[50];
+};
+
+struct Consulta {
+    int          codigoPaciente;   
+    struct Data  data;             
+    char         descricao[100];
+};
+
+// retorna o indice com o codigo ou tira 1 se não existir
+int buscarPaciente(struct Paciente p[], int n, int cod) {
+    for (int i = 0; i < n; i++)
+        if (p[i].codigo == cod) return i;
+    return -1;
+}
+
+//ve se as datas são iguais
+int mesmaData(struct Data a, struct Data b) {
+    return a.dia == b.dia && a.mes == b.mes && a.ano == b.ano;
+}
+
+int main(void) {
+    struct Paciente pacientes[MAX_PAC];
+    struct Consulta consultas[MAX_CON];
+    int nPac = 0, nCon = 0, op;
+
+    do {
+        printf("\n1-Cadastrar paciente");
+        printf("\n2-Registrar consulta");
+        printf("\n3-Consultas por paciente"); 
+        printf("\n4-Consultas por data");
+        printf("\n5-Consultas por paciente");
+        printf("\n6-Mais atendido");
+        printf("\n0-Sair");
+        printf("Opcao: ");
+        scanf("%d", &op);
+
+        //cadastro 
+        if (op == 1) {
+            if (nPac >= MAX_PAC) { printf("Limite de pacientes.\n"); continue; }
+
+            int cod;
+            printf("Codigo: "); 
+            scanf("%d", &cod);
+            
+            if (buscarPaciente(pacientes, nPac, cod) >= 0) {
+                printf("Codigo ja cadastrado.\n"); continue;
+            }
+
+            pacientes[nPac].codigo = cod;
+            printf("Nome: "); 
+            scanf(" %[^\n]", pacientes[nPac].nome);
+            nPac++;
+        }
+
+        //registrar consulta
+        else if (op == 2) {
+            if (nCon >= MAX_CON) { printf("Limite de consultas.\n"); continue; }
+            if (nPac == 0)       { printf("Nenhum paciente cadastrado.\n"); continue; }
+
+            int cod;
+            printf("Codigo do paciente: "); 
+            scanf("%d", &cod);
+            
+            if (buscarPaciente(pacientes, nPac, cod) < 0) {
+                printf("Paciente nao encontrado.\n"); continue;
+            }
+
+            consultas[nCon].codigoPaciente = cod;
+            printf("Data (dd mm aaaa): ");
+            scanf("%d %d %d", &consultas[nCon].data.dia, &consultas[nCon].data.mes, &consultas[nCon].data.ano);
+            
+            printf("Descricao: ");
+            scanf(" %[^\n]", consultas[nCon].descricao);
+            nCon++;
+            
+            printf("Consulta registrada.\n");
+        }
+
+        //consultas do paciente
+        else if (op == 3) {
+            int cod;
+            printf("Codigo do paciente: "); 
+            scanf("%d", &cod);
+            
+            int i = buscarPaciente(pacientes, nPac, cod);
+            if (i < 0) { printf("Paciente nao encontrado.\n"); continue; }
+
+            printf("\n--- Consultas de %s ---\n", pacientes[i].nome);
+            int achou = 0;
+            for (int c = 0; c < nCon; c++) {
+                if (consultas[c].codigoPaciente == cod) {
+                    printf("%02d/%02d/%04d - %s\n", consultas[c].data.dia, consultas[c].data.mes, consultas[c].data.ano, consultas[c].descricao);
+                    achou = 1;
+                }
+            }
+            if (!achou) printf("Nenhuma consulta registrada.\n");
+        }
+
+        //consultas pela data
+        else if (op == 4) {
+            struct Data alvo;
+            printf("Data (dd mm aaaa): ");
+            scanf("%d %d %d", &alvo.dia, &alvo.mes, &alvo.ano);
+
+            printf("\n--- Consultas em %02d/%02d/%04d ---\n", alvo.dia, alvo.mes, alvo.ano);
+            
+            int achou = 0;
+            for (int c = 0; c < nCon; c++) {
+                if (mesmaData(consultas[c].data, alvo)) {
+                    int i = buscarPaciente(pacientes, nPac,
+                                           consultas[c].codigoPaciente);
+                    printf("%-20s - %s\n", i >= 0 ? pacientes[i].nome : "?", consultas[c].descricao);
+                    achou = 1;
+                }
+            }
+            if (!achou) printf("Nenhuma consulta nessa data.\n");
+        }
+
+        //contagem por paciente
+        else if (op == 5) {
+            int contagem[MAX_PAC] = {0};
+            for (int c = 0; c < nCon; c++) {
+                int i = buscarPaciente(pacientes, nPac,
+                                       consultas[c].codigoPaciente);
+                if (i >= 0) contagem[i]++;
+            }
+
+            printf("\n--- Consultas por paciente:\n");
+            for (int i = 0; i < nPac; i++) {
+                printf("%-20s : %d consulta(s)\n", pacientes[i].nome, contagem[i]);
+            }
+        }
+
+        //paciente mais atendido
+        else if (op == 6) {
+            if (nPac == 0) { printf("Nenhum paciente.\n"); continue; }
+
+            int contagem[MAX_PAC] = {0};
+            for (int c = 0; c < nCon; c++) {
+                int i = buscarPaciente(pacientes, nPac,
+                                       consultas[c].codigoPaciente);
+                if (i >= 0) contagem[i]++;
+            }
+
+            int melhor = 0;
+            for (int i = 1; i < nPac; i++)
+                if (contagem[i] > contagem[melhor]) melhor = i;
+
+            printf("Mais atendido: %s (%d consulta(s))\n", pacientes[melhor].nome, contagem[melhor]);
+        }
+
+    } while (op != 0);
+
+    return 0;
+}

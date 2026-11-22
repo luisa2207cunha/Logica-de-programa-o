@@ -1,0 +1,208 @@
+#include <stdio.h>
+#include <string.h>
+
+#define MAX 15
+
+typedef struct {
+    int   codigo;
+    char  nome[50];
+    float preco;
+    int   quantidade;
+} Produto;
+
+// retorna o indice com o codigo ou tira 1 se não existir
+int buscarPorCodigo(Produto p[], int total, int codigo) {
+    for (int i = 0; i < total; i++) {
+        if (p[i].codigo == codigo) return i;
+    }
+    return -1;
+}
+
+//cadastrar
+void cadastrarProduto(Produto p[], int *total) {
+    if (*total >= MAX) {
+        printf("Limite de %d produtos atingido!\n", MAX);
+        return;
+    }
+
+    int codigo;
+    printf("Codigo do produto: ");
+    scanf("%d", &codigo);
+
+    /* Requisito 1: não permitir duplicados */
+    if (buscarPorCodigo(p, *total, codigo) != -1) {
+        printf("Erro: ja existe um produto com esse codigo.\n");
+        return;
+    }
+
+    p[*total].codigo = codigo;
+
+    printf("Nome: ");
+    scanf(" %[^\n]", p[*total].nome);
+
+    printf("Preco: ");
+    scanf("%f", &p[*total].preco);
+
+    printf("Quantidade em estoque: ");
+    scanf("%d", &p[*total].quantidade);
+    
+    (*total)++;   /* incrementa o contador via ponteiro */
+    printf("Produto cadastrado com sucesso!\n");
+}
+
+//listagem
+void listarProdutos(Produto p[], int total) {
+    if (total == 0) {
+        printf("Nenhum produto cadastrado.\n");
+        return;
+    }
+
+    printf("\n%-8s %-30s %-10s %-10s %-12s\n", "Codigo", "Nome", "Preco", "Quantidade", "Subtotal");
+    printf("----------------------------------------------------------------------\n");
+    for (int i = 0; i < total; i++) {
+        printf("%-8d %-30s %-10.2f %-10d %-12.2f\n", p[i].codigo, p[i].nome, p[i].preco, p[i].quantidade, p[i].preco * p[i].quantidade);
+    }
+}
+
+//repor estoque
+void reporEstoque(Produto p[], int total) {
+    int codigo, qtd;
+    printf("Codigo do produto a repor: ");
+    scanf("%d", &codigo);
+
+    int idx = buscarPorCodigo(p, total, codigo);
+    if (idx == -1) {
+        printf("Produto nao encontrado.\n");
+        return;
+    }
+
+    printf("Quantidade a adicionar: ");
+    scanf("%d", &qtd);
+
+    if (qtd <= 0) {
+        printf("Quantidade invalida.\n");
+        return;
+    }
+
+    /* Requisito 3: modificação via ponteiro */
+    p[idx].quantidade += qtd;
+    printf("Estoque de '%s' atualizado para %d unidades.\n",
+           p[idx].nome, p[idx].quantidade);
+}
+
+//registra a venda
+void registrarVenda(Produto p[], int total) {
+    int codigo, qtd;
+    printf("Codigo do produto vendido: ");
+    scanf("%d", &codigo);
+
+    int idx = buscarPorCodigo(p, total, codigo);
+    if (idx == -1) {
+        printf("Produto nao encontrado.\n");
+        return;
+    }
+
+    printf("Quantidade vendida: ");
+    scanf("%d", &qtd);
+
+    if (qtd <= 0) {
+        printf("Quantidade invalida.\n");
+        return;
+    }
+
+    /* Requisito 2: não vender mais do que há em estoque */
+    if (qtd > p[idx].quantidade) {
+        printf("Erro: estoque insuficiente. Disponivel: %d\n",
+               p[idx].quantidade);
+        return;
+    }
+
+    /* Atualização via ponteiro */
+    p[idx].quantidade -= qtd;
+
+    printf("Venda registrada: %d x %s = R$ %.2f\n",
+           qtd, p[idx].nome, qtd * p[idx].preco);
+    printf("Estoque restante: %d\n", p[idx].quantidade);
+}
+
+//consulta por codigo
+void consultarProduto(Produto p[], int total) {
+    int codigo;
+    printf("Codigo a consultar: ");
+    scanf("%d", &codigo);
+
+    int idx = buscarPorCodigo(p, total, codigo);
+    if (idx == -1) {
+        printf("Produto nao encontrado.\n");
+        return;
+    }
+
+}
+
+//valor do Estoque
+void valorTotalEstoque(Produto p[], int total) {
+    float soma = 0.0f;
+    for (int i = 0; i < total; i++) {
+        soma += p[i].preco * p[i].quantidade;
+    }
+    printf("Valor total em estoque: R$ %.2f\n", soma);
+}
+
+//maior valor do estoque
+void maiorValorEmEstoque(Produto p[], int total) {
+    if (total == 0) {
+        printf("Nenhum produto cadastrado.\n");
+        return;
+    }
+
+    int idxMaior = 0;
+    float maior = p[0].preco * p[0].quantidade;
+
+    for (int i = 1; i < total; i++) {
+        float valorAtual = p[i].preco * p[i].quantidade;
+        if (valorAtual > maior) {
+            maior = valorAtual;
+            idxMaior = i;
+        }
+    }
+
+    printf("Produto com maior valor em estoque:\n");
+    printf("  Codigo : %d\n",   p[idxMaior].codigo);
+    printf("  Nome   : %s\n",   p[idxMaior].nome);
+    printf("  Valor  : R$ %.2f\n", maior);
+}
+
+//main 
+int main(void) {
+    Produto produtos[MAX];
+    int total = 0;      /* quantos produtos já foram cadastrados */
+    int opcao;
+
+    do {
+        printf("\n===== PAPELARIA - MENU =====\n");
+        printf("1 - Cadastrar produto\n");
+        printf("2 - Listar produtos\n");
+        printf("3 - Repor estoque\n");
+        printf("4 - Registrar venda\n");
+        printf("5 - Consultar produto por codigo\n");
+        printf("6 - Valor total em estoque\n");
+        printf("7 - Produto com maior valor em estoque\n");
+        printf("0 - Sair\n");
+        printf("Opcao: ");
+        scanf("%d", &opcao);
+
+        switch (opcao) {
+            case 1: cadastrarProduto(produtos, &total); break;
+            case 2: listarProdutos(produtos, total);    break;
+            case 3: reporEstoque(produtos, total);      break;
+            case 4: registrarVenda(produtos, total);    break;
+            case 5: consultarProduto(produtos, total);  break;
+            case 6: valorTotalEstoque(produtos, total); break;
+            case 7: maiorValorEmEstoque(produtos, total); break;
+            case 0: printf("Encerrando a operação\n");          break;
+            default: printf("Opcao invalida!\n");
+        }
+    } while (opcao != 0);
+
+    return 0;
+}

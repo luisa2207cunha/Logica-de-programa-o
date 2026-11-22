@@ -1,0 +1,82 @@
+#include <stdio.h>
+
+#define MAX 8
+#define HORAS_MES 160.0f
+
+struct Funcionario {
+    int   codigo;
+    char  nome[50];
+    char  cargo[30];
+    float salarioBase;
+    int   horasExtras;
+};
+
+/* Calcula e devolve o salário líquido; também preenche bruto e extras via ponteiros */
+float calcularSalario(struct Funcionario f, float *bruto, float *valorExtras) {
+    float valorHora    = f.salarioBase / HORAS_MES;          
+    float horaExtra    = valorHora * 1.5f;                   
+    *valorExtras       = horaExtra * f.horasExtras;
+    *bruto             = f.salarioBase + *valorExtras;       
+    return *bruto * 0.90f;                                   
+}
+
+int main(void) {
+    struct Funcionario f[MAX];
+    int n = 0, op;
+
+    do {
+        printf("\n1-Cadastrar");
+        printf("\n2-Listar");
+        printf("\n0-Sair\n> ");
+        printf("Opcao: ");
+        scanf("%d", &op);
+
+        if (op == 1) {
+            if (n >= MAX) { printf("Limite de %d atingido.\n", MAX); continue; }
+
+            printf("Codigo: ");  
+            scanf("%d", &f[n].codigo);
+            
+            printf("Nome: ");         
+            scanf(" %[^\n]", f[n].nome);
+            
+            printf("Cargo: ");        
+            scanf(" %[^\n]", f[n].cargo);
+            
+            printf("Salario base: "); 
+            scanf("%f", &f[n].salarioBase);
+            
+            printf("Horas extras: "); 
+            scanf("%d", &f[n].horasExtras);
+            n++;
+        }
+        else if (op == 2) {
+            if (n == 0) { printf("Nenhum funcionario.\n"); continue; }
+
+            float totalFolha = 0.0f, maiorLiquido = -1.0f;
+            char  nomeMaior[50] = "";
+
+            printf("\n%-6s %-20s %-12s %10s %10s %10s\n", "Cod", "Nome", "Cargo", "Bruto", "Liquido", "Extras");
+            
+            for (int i = 0; i < n; i++) {
+                float bruto, extras;
+                float liquido = calcularSalario(f[i], &bruto, &extras);  
+
+                printf("%-6d %-20s %-12s %10.2f %10.2f %10.2f\n", f[i].codigo, f[i].nome, f[i].cargo, bruto, liquido, extras);
+
+                totalFolha += liquido;
+                if (liquido > maiorLiquido) {
+                    maiorLiquido = liquido;
+                    sprintf(nomeMaior, "%s", f[i].nome);
+                }
+            }
+
+            printf("\nMaior salario liquido: %s (R$ %.2f)\n", nomeMaior, maiorLiquido);
+            
+            printf("Custo total da folha : R$ %.2f\n", totalFolha); 
+        }
+
+    } while (op != 0);
+
+    return 0;
+}
